@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronoSync - Task Manager</title>
+    <link rel="stylesheet" href="style/app.css">
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <div class="logo-icon">⏰</div>
+            ChronoSync
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-link">📊 Stats</a>
+            <a href="#" class="nav-link">📝 Notes</a>
+            <div class="user-profile" onclick="toggleProfilePopup(event)">
+                <span id="userName" class="user-name"></span>
+                <div class="user-avatar" id="userAvatar">👤</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-popup" id="profilePopup">
+        <div class="profile-popup-header">
+            <div class="profile-popup-avatar" id="popupAvatar">😊</div>
+            <div class="profile-popup-name" id="popupName">User Name</div>
+            <div class="profile-popup-email" id="popupEmail">user@example.com</div>
+        </div>
+        <div class="profile-popup-body">
+            <div class="profile-info-item">
+                <div class="profile-info-icon">📅</div>
+                <div class="profile-info-content">
+                    <div class="profile-info-label">Member since</div>
+                    <div class="profile-info-value" id="memberSince">Dec 17, 2024</div>
+                </div>
+            </div>
+            
+            <div class="profile-stats">
+                <div class="profile-stat-card">
+                    <div class="profile-stat-value" id="profileTotalTasks">0</div>
+                    <div class="profile-stat-label">Total Tasks</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="profile-stat-value" id="profileCompletedTasks">0</div>
+                    <div class="profile-stat-label">Completed</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="profile-stat-value" id="profileTotalNotes">0</div>
+                    <div class="profile-stat-label">Notes</div>
+                </div>
+                <div class="profile-stat-card">
+                    <div class="profile-stat-value" id="profileActiveStreak">0</div>
+                    <div class="profile-stat-label">Day Streak</div>
+                </div>
+            </div>
+
+            <div class="profile-popup-actions">
+                <button class="btn-profile-action btn-logout" onclick="logout()">
+                    🚪 Logout
+                </button>
+                <button class="btn-profile-action btn-close-popup" onclick="closeProfilePopup()">
+                    ✕ Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="left-section">
+            <div class="card">
+                <h2 class="card-title"><span class="icon">➕</span> Create New Task</h2>
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label class="form-label">Task Title</label>
+                        <input type="text" class="form-input" id="taskTitle" placeholder="Enter task title..." required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-input" id="taskDescription" placeholder="Add task description..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority Level</label>
+                        <div class="priority-buttons">
+                            <button type="button" class="priority-btn low" onclick="selectPriority('low')">
+                                ↓ Low
+                            </button>
+                            <button type="button" class="priority-btn medium active" onclick="selectPriority('medium')">
+                                = Medium
+                            </button>
+                            <button type="button" class="priority-btn high" onclick="selectPriority('high')">
+                                ↑ High
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-input" id="taskCategory">
+                            <option value="Work">Work</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Health">Health</option>
+                            <option value="Study">Study</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-input" id="taskDate" required>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <span>➕</span> Add Task
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><span class="icon">📊</span> Today's Stats</h2>
+                <div class="stats-header">
+                    <div class="stats-main">
+                        <div class="stats-icon">📋</div>
+                        <div>
+                            <div class="stats-label">Total Tasks</div>
+                            <div class="stats-main-value" id="totalTasks">0</div>
+                        </div>
+                    </div>
+                    <div class="stats-main">
+                        <div class="stats-completed-label">Completed</div>
+                        <div class="stats-completed-value" id="completedTasks">0</div>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+                <div class="priority-stats">
+                    <div class="priority-stat high">
+                        <div class="priority-stat-value" id="highPriority">0</div>
+                        <div class="priority-stat-label">High Priority</div>
+                    </div>
+                    <div class="priority-stat medium">
+                        <div class="priority-stat-value" id="mediumPriority">0</div>
+                        <div class="priority-stat-label">Medium</div>
+                    </div>
+                    <div class="priority-stat low">
+                        <div class="priority-stat-value" id="lowPriority">0</div>
+                        <div class="priority-stat-label">Low</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title"><span class="icon">💡</span> Quick Note</h2>
+                <textarea class="form-input" id="quickNote" placeholder="Jot down a quick note or idea..." style="min-height: 120px;"></textarea>
+                <button class="btn-save-note" onclick="saveNote()">
+                    💾 Save Note
+                </button>
+            </div>
+        </div>
+
+        <div class="right-section">
+            <div class="card">
+                <div class="tasks-header">
+                    <h2 class="card-title" style="margin: 0;">My Tasks</h2>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" onclick="filterTasks('all')">Active</button>
+                        <button class="filter-tab" onclick="filterTasks('completed')">Completed</button>
+                    </div>
+                </div>
+                <div id="tasksContainer"></div>
+            </div>
+
+            <div class="card">
+                <div class="tasks-header">
+                    <h2 class="card-title" style="margin: 0;"><span class="icon">📝</span> My Notes</h2>
+                    <button class="btn-add-note" onclick="showNoteForm()">
+                        ➕ Add Note
+                    </button>
+                </div>
+                <div id="notesContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <div class="footer-brand">
+                    <div class="footer-logo-icon">⏰</div>
+                    <div class="footer-brand-text">ChronoSync</div>
+                </div>
+                <p class="footer-description">
+                    Manage your time effectively with our intelligent task management system. Stay productive, stay organized.
+                </p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Features</a>
+                    <a href="#" class="footer-link">Pricing</a>
+                    <a href="#" class="footer-link">Documentation</a>
+                    <a href="#" class="footer-link">Support</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Connect</h3>
+                <div class="social-links">
+                    <a href="#" class="social-link">🐦</a>
+                    <a href="#" class="social-link">💼</a>
+                    <a href="#" class="social-link">📱</a>
+                    <a href="#" class="social-link">🎮</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2025 ChronoSync. All rights reserved.
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="noteModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Note</h2>
+                <button class="modal-close" onclick="closeNoteModal()">✕</button>
+            </div>
+            <form onsubmit="addNoteFromModal(event)">
+                <div class="form-group">
+                    <label class="form-label">Note Title</label>
+                    <input type="text" class="form-input" id="noteTitle" placeholder="Enter note title..." required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Note Content</label>
+                    <textarea class="form-input" id="noteContent" placeholder="Write your note here..." style="min-height: 150px;" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-input" id="noteCategory">
+                        <option value="Idea">Idea</option>
+                        <option value="Todo">Todo</option>
+                        <option value="Reminder">Reminder</option>
+                        <option value="Important">Important</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="background: #10b981;">
+                    💾 Save Note
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="authModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Welcome Back!</h2>
+                <button class="modal-close" onclick="closeAuthModal()">✕</button>
+            </div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+            </div>
+            
+            <div id="loginForm" class="auth-content active">
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="loginEmail" placeholder="example@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="loginPassword" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        Login
+                    </button>
+                    <div class="forgot-link">
+                        <a href="#">Forgot password?</a>
+                    </div>
+                </form>
+            </div>
+
+            <div id="registerForm" class="auth-content">
+                <form onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-input" id="registerName" placeholder="Your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="registerEmail" placeholder="example@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="registerPassword" placeholder="Create password" required>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="terms" required>
+                        <label for="terms">I agree to the terms of service</label>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        Register
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay task-edit-modal" id="taskEditModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Task</h2>
+                <button class="modal-close" onclick="closeTaskEditModal()">✕</button>
+            </div>
+            <form onsubmit="saveTaskEdit(event)">
+                <div class="form-group">
+                    <label class="form-label">Task Title</label>
+                    <input type="text" class="form-input" id="editTaskTitle" placeholder="Enter task title..." required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-input" id="editTaskDescription" placeholder="Add task description..." style="min-height: 100px;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Priority Level</label>
+                    <div class="priority-buttons">
+                        <button type="button" class="priority-btn low" onclick="selectEditPriority('low')">
+                            ↓ Low
+                        </button>
+                        <button type="button" class="priority-btn medium" onclick="selectEditPriority('medium')">
+                            = Medium
+                        </button>
+                        <button type="button" class="priority-btn high" onclick="selectEditPriority('high')">
+                            ↑ High
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-input" id="editTaskCategory">
+                        <option value="Work">Work</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Health">Health</option>
+                        <option value="Study">Study</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Due Date</label>
+                    <input type="date" class="form-input" id="editTaskDate" required>
+                </div>
+                <button type="submit" class="btn-primary">
+                    💾 Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="backend/app_script.js"></script>
+</body>
+</html>
